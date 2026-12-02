@@ -306,4 +306,36 @@ h1, h2, h3 {
         display: none;
     }
 
+    .dia-previsao {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "dia temperatura"
+            "icone info";
+        align-items: center;
+        gap: 12px;
+        padding: 15px 10px;
+    }
+
+    .dia-semana {
+        grid-area: dia;
+        min-width: 0;
+    }
+
+    .icone-clima {
+        grid-area: icone;
+        justify-content: flex-start;
+    }
+
+    .info-clima {
+        grid-area: info;
+    }
+
+    .temperatura {
+        grid-area: temperatura;
+        gap: 8px;
+        font-size: 12px;
+        justify-content: flex-end;
+    }
+
 }
