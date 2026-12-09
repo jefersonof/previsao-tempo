@@ -40,12 +40,94 @@ function obterIconeClima(codigo, hora) {
         61: "icon-drizzle.webp",
         63: "icon-drizzle.webp",
         65: "icon-drizzle.webp",
+        80: "icon-drizzle.webp",
+        81: "icon-drizzle.webp",
+        82: "icon-drizzle.webp",
         95: "icon-drizzle.webp",
         96: "icon-drizzle.webp",
         99: "icon-drizzle.webp"
     };
 
     return `assets/images/${icones[codigo] ?? "icon-partly-cloudy.webp"}`;
+}
+
+async function buscarCoordenadas(cidade) {
+
+    const urlGeocoding =
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=1&language=pt&format=json`;
+
+    const resposta = await fetch(urlGeocoding);
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao pesquisar a cidade.");
+    }
+
+    const dados = await resposta.json();
+
+    if (!dados.results || dados.results.length === 0) {
+        throw new Error("Cidade não encontrada.");
+    }
+
+    return dados.results[0];
+}
+
+async function buscarClimaPorCoordenadas(latitude, longitude) {
+
+    const urlPrevisao = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max`;
+
+    const resposta = await fetch(urlPrevisao);
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao consultar a previsão do tempo.");
+    }
+
+    const dados = await resposta.json();
+
+    atualizarClimaNaTela(dados);
+}
+
+async function testarBusca() {
+    try {
+        const cidade = await buscarCoordenadas("Curitiba");
+
+        console.log(cidade);
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+//testarBusca();
+async function pesquisarCidade() {
+
+    try {
+        const elementoCidade = document.querySelector("#cidade");
+        const nomeCidade = elementoCidade.value.trim();
+
+        if (!nomeCidade) {
+            alert("Digite o nome de uma cidade.");
+            return;
+        }
+
+        const cidade = await buscarCoordenadas(nomeCidade);
+
+        await buscarClimaPorCoordenadas(
+            cidade.latitude,
+            cidade.longitude
+        );
+
+        // Atualiza o nome da cidade na tela
+        const elementoNomeCidade = document.querySelector("#nome-cidade");
+
+        if (elementoNomeCidade) {
+            elementoNomeCidade.textContent =
+                `${cidade.name} - ${cidade.admin1 ?? cidade.country}`;
+        }
+
+    } catch (error) {
+        console.error("Erro na pesquisa:", error);
+        alert(error.message);
+    }
 }
 
 function atualizarClimaNaTela(dados){
@@ -135,6 +217,7 @@ function atualizarClimaNaTela(dados){
             // Remove a classe do modelo
             novoCard.classList.remove("modelo-card", "hora-atual");
 
+            
             const elementoHora = novoCard.querySelector(".hora");
             const elementoTemperatura = novoCard.querySelector(".temperatura-hora");
             const elementoProbabilidade = novoCard.querySelector(".probabilidade-chuva");
@@ -146,6 +229,12 @@ function atualizarClimaNaTela(dados){
             elementoTemperatura.textContent = `${temperatura}°C`;
             elementoProbabilidade.textContent = `💧 ${probabilidadeChuva}%`;
             const codigoClima = dados.hourly.weather_code[i];
+
+            console.log({
+                hora: horaNumerica,
+                codigoClima: codigoClima,
+                icone: obterIconeClima(codigoClima, horaNumerica)
+            });
 
             elementoIcone.src = obterIconeClima(codigoClima, horaNumerica);
             elementoIcone.alt = obterDescricaoClima(codigoClima);
@@ -241,7 +330,7 @@ async function buscaClima() {
 
         const dados = await resposta.json();
 
-        console.log(dados.daily);
+       // console.log(dados.daily);
 
         atualizarClimaNaTela(dados);
    
@@ -259,6 +348,20 @@ async function buscaClima() {
 
 }
 buscaClima()
+
+// Evento do botão Buscar
+document.querySelector("#btn-buscar")
+    .addEventListener("click", pesquisarCidade);
+
+// Evento da tecla Enter
+document.querySelector("#cidade")
+    .addEventListener("keydown", (evento) => {
+
+        if (evento.key === "Enter") {
+            pesquisarCidade();
+        }
+
+    });    
 
 
 
