@@ -164,12 +164,9 @@ h1, h2, h3 {
     margin-bottom: 20px;
 }
 
-/*
-.hora-atual {
-    background-color: #E8F2FC;
-    border: 1px solid #3984CC;
-    border-radius: 10px;
-}*/
+.hora-previsao.modelo-card {
+    display: none;
+}
 
 
 .hora-atual {
@@ -207,8 +204,13 @@ h1, h2, h3 {
 }
 
 .icone-hora-clima img {
-    width: 35px;
-    height: auto;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.icone-hora-clima img[src*="icon-sunny.webp"] {
+    transform: scale(1.35);
 }
 
 .dia-previsao {
@@ -218,6 +220,10 @@ h1, h2, h3 {
     gap: 8px;
     padding: 15px;
     border-bottom: 1px solid #E5EAF0;
+}
+
+.dia-previsao.modelo-dia {
+    display: none;
 }
 
 .info-clima {
