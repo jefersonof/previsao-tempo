@@ -220,6 +220,19 @@ h1, h2, h3 {
     gap: 8px;
     padding: 15px;
     border-bottom: 1px solid #E5EAF0;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.dia-previsao:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.dia-previsao.dia-selecionado {
+    border: 2px solid #2563eb;
+    background-color: #eaf2ff;
 }
 
 .dia-previsao.modelo-dia {
