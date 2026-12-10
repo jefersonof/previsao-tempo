@@ -9,47 +9,88 @@ function obterDescricaoClima(codigo) {
         3: "Nublado",
         45: "Nevoeiro",
         48: "Nevoeiro",
-        51: "Chuvisco",
-        53: "Chuvisco",
+        51: "Chuvisco leve",
+        53: "Chuvisco moderado",
         55: "Chuvisco intenso",
         61: "Chuva fraca",
         63: "Chuva moderada",
         65: "Chuva forte",
+        80: "Pancada de chuva leve",
+        81: "Pancada de chuva moderadas",
+        82: "Pancada de chuva violentas",
+        85: "Pancada de neve",
+        86: "Pancada de neve fortes",
         95: "Trovoada",
-        96: "Trovoada com granizo",
-        99: "Trovoada com granizo"
+        96: "Trovoada com granizo leve",
+        99: "Trovoada com granizo forte"
     };
 
     return condicoes[codigo] ?? "Condição desconhecida";
 }
+
 
 function obterIconeClima(codigo, hora) {
 
     const ehNoite = hora >= 18 || hora < 6;
 
     const icones = {
-        0: ehNoite ? "icon-moon.svg" : "icon-sunny.webp",
-        1: ehNoite ? "icon-moon.svg" : "icon-sunny.webp",
-        2: ehNoite ? "icon-night-cloudy.svg" : "icon-partly-cloudy.webp",
-        3: "icon-partly-cloudy.webp",
-        45: "icon-partly-cloudy.webp",
-        48: "icon-partly-cloudy.webp",
-        51: "icon-drizzle.webp",
-        53: "icon-drizzle.webp",
-        55: "icon-drizzle.webp",
-        61: "icon-drizzle.webp",
-        63: "icon-drizzle.webp",
-        65: "icon-drizzle.webp",
-        80: "icon-drizzle.webp",
-        81: "icon-drizzle.webp",
-        82: "icon-drizzle.webp",
-        95: "icon-drizzle.webp",
-        96: "icon-drizzle.webp",
-        99: "icon-drizzle.webp"
+        // 0 - Céu limpo
+        0: ehNoite
+            ? "02-ceu-limpo-noite.svg"
+            : "01-ceu-limpo-dia.svg",
+
+        // 1 - Predominantemente limpo
+        1: ehNoite
+            ? "04-predominantemente-limpo-noite.svg"
+            : "03-predominantemente-limpo-dia.svg",
+
+        // 2 - Parcialmente nublado
+        2: ehNoite
+            ? "06-parcialmente-nublado-noite.svg"
+            : "05-parcialmente-nublado-dia.svg",
+
+        // 3 - Nublado
+        3: "07-nublado.svg",
+
+        // 45 e 48 - Nevoeiro
+        45: "08-nevoeiro.svg",
+        48: "08-nevoeiro.svg",
+
+        // 51 e 53 - Chuvisco leve e moderado
+        51: "09-chuvisco.svg",
+        53: "09-chuvisco.svg",
+
+        // 55 - Chuvisco intenso
+        55: "10-chuvisco-intenso.svg",
+
+        // 61 - Chuva fraca
+        61: "11-chuva-fraca.svg",
+
+        // 63 e 65 - Chuva moderada e forte
+        63: "12-chuva-moderada-forte.svg",
+        65: "12-chuva-moderada-forte.svg",
+
+        // 80 - Pancada de chuva leve
+        80: "11-chuva-fraca.svg",
+
+        // 81 e 82 - Pancadas moderadas e violentas
+        81: "12-chuva-moderada-forte.svg",
+        82: "12-chuva-moderada-forte.svg",
+
+        // 85 e 86 - Pancadas de neve
+        // Ainda não temos ícones específicos de neve.
+
+        // 95 - Trovoada
+        95: "13-trovoada.svg",
+
+        // 96 e 99 - Trovoada com granizo
+        96: "14-trovoada-com-granizo.svg",
+        99: "14-trovoada-com-granizo.svg"
     };
 
-    return `assets/images/${icones[codigo] ?? "icon-partly-cloudy.webp"}`;
+    return `assets/images/${icones[codigo] ?? "07-nublado.svg"}`;
 }
+
 
 async function buscarCoordenadas(cidade) {
 
@@ -184,7 +225,9 @@ function atualizarClimaNaTela(dados){
             .querySelectorAll(".hora-previsao:not(.modelo-card)")
             .forEach(card => card.remove());
         
-        const dataHoje = dados.current.time.slice(0, 10);    
+        const dataHoje = dados.current.time.slice(0, 10);
+        atualizarPrevisaoHoraria(dados, dataHoje);
+        atualizarPrevisaoSemanal(dados);    
 
         //Exibe a previsão de Hora em Hora via Array, alterando o elemento HTML
          for (let i = 0; i < dados.hourly.time.length; i++) {
@@ -216,8 +259,7 @@ function atualizarClimaNaTela(dados){
 
             // Remove a classe do modelo
             novoCard.classList.remove("modelo-card", "hora-atual");
-
-            
+ 
             const elementoHora = novoCard.querySelector(".hora");
             const elementoTemperatura = novoCard.querySelector(".temperatura-hora");
             const elementoProbabilidade = novoCard.querySelector(".probabilidade-chuva");
@@ -254,6 +296,92 @@ function atualizarClimaNaTela(dados){
 }
 
 
+function atualizarPrevisaoHoraria(dados, dataSelecionada) {
+
+    const elementoContainer = document.querySelector(".container-hora-previsao");
+    const elementoModelo = document.querySelector(".modelo-card");
+
+    if (!elementoContainer || !elementoModelo) {
+        throw new Error("Container ou card modelo da previsão horária não encontrado.");
+    }
+
+    // Remove os cards anteriores
+    elementoContainer
+        .querySelectorAll(".hora-previsao:not(.modelo-card)")
+        .forEach(card => card.remove());
+
+    const dataHoje = dados.current.time.slice(0, 10);
+    const horaAtual = dados.current.time.slice(0, 13);
+
+    // Formata a data selecionada
+    const dataFormatada = new Date(`${dataSelecionada}T12:00:00`);
+
+    const elementoData = document.querySelector("#data-previsao-horaria");
+
+    if (elementoData) {
+        elementoData.textContent = new Intl.DateTimeFormat("pt-BR", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long"
+        }).format(dataFormatada);
+    }
+
+    // Percorre os horários disponíveis
+    for (let i = 0; i < dados.hourly.time.length; i++) {
+
+        const dataHora = dados.hourly.time[i];
+        const dataPrevisao = dataHora.slice(0, 10);
+
+        // Mostra somente o dia selecionado
+        if (dataPrevisao !== dataSelecionada) {
+            continue;
+        }
+
+        const horaPrevisao = dataHora.slice(0, 13);
+
+        // Se for hoje, ignora os horários que já passaram
+        if (dataSelecionada === dataHoje && horaPrevisao < horaAtual) {
+            continue;
+        }
+
+        const hora = dataHora.split("T")[1];
+        const temperatura = dados.hourly.temperature_2m[i];
+        const probabilidadeChuva = dados.hourly.precipitation_probability[i];
+        const codigoClima = dados.hourly.weather_code[i];
+        const horaNumerica = Number(hora.split(":")[0]);
+
+        // Clona o card modelo
+        const novoCard = elementoModelo.cloneNode(true);
+
+        novoCard.classList.remove("modelo-card", "hora-atual");
+
+        const elementoHora = novoCard.querySelector(".hora");
+        const elementoTemperatura = novoCard.querySelector(".temperatura-hora");
+        const elementoProbabilidade = novoCard.querySelector(".probabilidade-chuva");
+        const elementoStatus = novoCard.querySelector(".status-atual");
+        const elementoIcone = novoCard.querySelector(".icone-hora-clima img");
+
+        // Preenche os dados
+        elementoHora.textContent = hora;
+        elementoTemperatura.textContent = `${temperatura}°C`;
+        elementoProbabilidade.textContent = `💧 ${probabilidadeChuva}%`;
+
+        elementoIcone.src = obterIconeClima(codigoClima, horaNumerica);
+        elementoIcone.alt = obterDescricaoClima(codigoClima);
+
+        // Identifica o horário atual
+        if (dataSelecionada === dataHoje && horaPrevisao === horaAtual) {
+            novoCard.classList.add("hora-atual");
+            elementoStatus.textContent = "Atual";
+        } else {
+            elementoStatus.remove();
+        }
+
+        elementoContainer.appendChild(novoCard);
+    }
+}
+
+
 function atualizarPrevisaoSemanal(dados) {
 
     // Seleciona o container e o card modelo
@@ -268,6 +396,9 @@ function atualizarPrevisaoSemanal(dados) {
     elementoContainer
         .querySelectorAll(".dia-previsao:not(.modelo-dia)")
         .forEach(card => card.remove());
+
+    // Data e hora atuais
+    const dataHoje = dados.current.time.slice(0, 10);
 
     // Percorre os sete dias da previsão
     for (let i = 0; i < dados.daily.time.length; i++) {
@@ -292,6 +423,9 @@ function atualizarPrevisaoSemanal(dados) {
 
         novoCard.classList.remove("modelo-dia");
 
+        // Guarda a data no card
+        novoCard.dataset.data = data;
+
         // Seleciona os elementos internos do card
         const elementoDia = novoCard.querySelector(".dia-semana");
         const elementoIcone = novoCard.querySelector(".icone-clima img");
@@ -312,6 +446,38 @@ function atualizarPrevisaoSemanal(dados) {
         elementoMaxima.textContent = `Máx. ${temperaturaMaxima}°C`;
         elementoMinima.textContent = `Mín. ${temperaturaMinima}°C`;
 
+        // Destaca o dia atual inicialmente
+        if (data === dataHoje) {
+            novoCard.classList.add("dia-selecionado");
+        }
+
+        // Permite selecionar o dia com clique
+        novoCard.addEventListener("click", () => {
+
+            // Atualiza a previsão por hora
+            atualizarPrevisaoHoraria(dados, data);
+
+            // Remove o destaque dos outros dias
+            elementoContainer
+                .querySelectorAll(".dia-previsao")
+                .forEach(card => card.classList.remove("dia-selecionado"));
+
+            // Destaca o dia selecionado
+            novoCard.classList.add("dia-selecionado");
+
+            // Atualiza a data acima da previsão horária
+            const elementoData = document.querySelector("#data-previsao-horaria");
+
+            if (elementoData) {
+                elementoData.textContent =
+                    new Intl.DateTimeFormat("pt-BR", {
+                        weekday: "long",
+                        day: "2-digit",
+                        month: "long"
+                    }).format(dataFormatada);
+            }
+        });
+
         // Adiciona o card ao container
         elementoContainer.appendChild(novoCard);
     }
@@ -320,8 +486,8 @@ function atualizarPrevisaoSemanal(dados) {
 
 
 async function buscaClima() {
-    try{
-        
+    try {
+
         const resposta = await fetch(url);
 
         if (!resposta.ok) {
@@ -330,24 +496,22 @@ async function buscaClima() {
 
         const dados = await resposta.json();
 
-       // console.log(dados.daily);
-
         atualizarClimaNaTela(dados);
-   
-    } catch(error){
-        console.error("Erro ao buscar clima:", error);
 
-        const elementoDescricao = document.querySelector("#descricao-clima");
+    } catch (error) {
 
-        if (elementoDescricao) {
-            elementoDescricao.textContent =
-                "Não foi possível carregar o clima.";
-        }
-        
-    }    
+         console.error("Erro ao buscar clima:", error);
+    console.error("Local do erro:", error.stack);
 
+    const elementoDescricao = document.querySelector("#descricao-clima");
+
+    if (elementoDescricao) {
+        elementoDescricao.textContent = "Erro: " + error.message;
+    }
 }
-buscaClima()
+}
+
+buscaClima();
 
 // Evento do botão Buscar
 document.querySelector("#btn-buscar")
