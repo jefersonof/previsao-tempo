@@ -112,6 +112,128 @@ async function buscarCoordenadas(cidade) {
     return dados.results[0];
 }
 
+async function selecionarCidade(cidade) {
+
+    try {
+
+        await buscarClimaPorCoordenadas(
+            cidade.latitude,
+            cidade.longitude
+        );
+
+        const elementoNomeCidade = document.querySelector("#nome-cidade");
+
+        if (elementoNomeCidade) {
+            elementoNomeCidade.textContent =
+                `${cidade.name} - ${cidade.admin1 ?? cidade.country}`;
+        }
+
+    } catch (error) {
+
+        console.error("Erro ao selecionar cidade:", error);
+        alert(error.message);
+    }
+}
+
+const elementoBusca = document.querySelector("#cidade");
+
+let temporizadorBusca;
+
+elementoBusca.addEventListener("input", () => {
+
+    clearTimeout(temporizadorBusca);
+
+    const nome = elementoBusca.value.trim();
+
+    const elementoSugestoes =
+        document.querySelector("#sugestoes-cidades");
+
+    elementoSugestoes.innerHTML = "";
+
+    if (nome.length < 2) {
+        return;
+    }
+
+    temporizadorBusca = setTimeout(async () => {
+
+        try {
+
+            const cidades = await buscarSugestoesCidades(nome);
+
+            exibirSugestoesCidades(cidades);
+
+        } catch (error) {
+
+            console.error("Erro no autocomplete:", error);
+        }
+
+    }, 400);
+});
+
+function atualizarDataTempoAtual(dados) {
+
+    const dataHoje = dados.current.time.slice(0, 10);
+
+    const dataFormatada = new Date(`${dataHoje}T12:00:00`);
+
+    const elementoData = document.querySelector("#data-tempo-atual");
+
+    if (elementoData) {
+        elementoData.textContent = new Intl.DateTimeFormat("pt-BR", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long"
+        }).format(dataFormatada);
+    }
+}
+
+function exibirSugestoesCidades(cidades) {
+
+    const elementoSugestoes = document.querySelector("#sugestoes-cidades");
+
+    elementoSugestoes.innerHTML = "";
+
+    cidades.forEach(cidade => {
+
+        const sugestao = document.createElement("div");
+
+        sugestao.classList.add("sugestao-cidade");
+
+        const estado = cidade.admin1 ? ` - ${cidade.admin1}` : "";
+
+        sugestao.textContent =
+            `${cidade.name}${estado}, ${cidade.country}`;
+
+        sugestao.addEventListener("click", async () => {
+
+            document.querySelector("#cidade").value = cidade.name;
+
+            elementoSugestoes.innerHTML = "";
+
+            await selecionarCidade(cidade);
+        });
+
+        elementoSugestoes.appendChild(sugestao);
+    });
+}
+
+async function buscarSugestoesCidades(nome) {
+
+    const urlGeocoding =
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nome)}&count=8&language=pt&format=json`;
+
+    const resposta = await fetch(urlGeocoding);
+
+    if (!resposta.ok) {
+        throw new Error("Erro ao buscar sugestões.");
+    }
+
+    const dados = await resposta.json();
+
+    return dados.results ?? [];
+}
+
+
 async function buscarClimaPorCoordenadas(latitude, longitude) {
 
     const urlPrevisao = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max`;
@@ -293,6 +415,55 @@ function atualizarClimaNaTela(dados){
         }
 
         atualizarPrevisaoSemanal(dados);
+        atualizarDataTempoAtual(dados);
+}
+
+function atualizarTempoAtualPorDia(dados, dataSelecionada) {
+
+    const indice = dados.daily.time.indexOf(dataSelecionada);
+
+    if (indice === -1) {
+        return;
+    }
+
+    const temperaturaMaxima = dados.daily.temperature_2m_max[indice];
+    const temperaturaMinima = dados.daily.temperature_2m_min[indice];
+    const umidade = dados.daily.relative_humidity_2m_mean[indice];
+    const vento = dados.daily.wind_speed_10m_max[indice];
+    const codigoClima = dados.daily.weather_code[indice];
+
+    const dataFormatada = new Date(`${dataSelecionada}T12:00:00`);
+
+    // Atualiza a data
+    document.querySelector("#data-tempo-atual").textContent =
+        new Intl.DateTimeFormat("pt-BR", {
+            weekday: "long",
+            day: "2-digit",
+            month: "long"
+        }).format(dataFormatada);
+
+    // Atualiza a temperatura
+    document.querySelector("#temperatura-atual").innerHTML =
+    `<span class="temp-max">${temperaturaMaxima}°</span>
+     <span class="temp-separador"> / </span>
+     <span class="temp-min">${temperaturaMinima}°</span>`;
+
+    // Atualiza a descrição
+    document.querySelector("#descricao-clima").textContent =
+        obterDescricaoClima(codigoClima);
+
+    // Atualiza umidade e vento
+    document.querySelector("#umidade").textContent =
+        `Umidade média: ${umidade}%`;
+
+    document.querySelector("#vento").textContent =
+        `Vento máximo: ${vento} km/h`;
+
+    // Atualiza o ícone
+    const elementoIcone = document.querySelector(".icone-tempo-atual img");
+
+    elementoIcone.src = obterIconeClima(codigoClima, 12);
+    elementoIcone.alt = obterDescricaoClima(codigoClima);
 }
 
 
@@ -476,11 +647,16 @@ function atualizarPrevisaoSemanal(dados) {
                         month: "long"
                     }).format(dataFormatada);
             }
+
+            atualizarTempoAtualPorDia(dados, data);
+            atualizarPrevisaoHoraria(dados, data);
+            atualizarTempoAtualPorDia(dados, data);
         });
 
         // Adiciona o card ao container
         elementoContainer.appendChild(novoCard);
     }
+    
 }
 
 

@@ -311,6 +311,66 @@ h1, h2, h3 {
    
 }
 
+.campo-busca {
+    position: relative;
+    flex: 1;
+}
+
+.campo-busca input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.sugestoes-cidades {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: white;
+    border-radius: 0 0 8px 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.sugestao-cidade {
+    padding: 12px;
+    cursor: pointer;
+    color: #173B65;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.sugestao-cidade:hover {
+    background-color: #eef4fa;
+}
+
+#data-tempo-atual {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: -4px;
+    margin-bottom: 12px;
+}
+
+#temperatura-atual {
+    font-size: 36px;
+    font-weight: 600;
+}
+
+#temperatura-atual .temp-max {
+    color: #173B65;
+}
+
+#temperatura-atual .temp-separador {
+    color: #94a3b8;
+    font-size: 25px;
+}
+
+#temperatura-atual .temp-min {
+    color: #64748b;
+    font-size: 28px;
+    font-weight: 400;
+}
+
 .rodape{
     background-color: #173B65;    
     color: #FFFFFF;
