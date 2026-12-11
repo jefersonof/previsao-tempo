@@ -16,18 +16,21 @@
             </div>
 
             <div class="busca">
-                <input
-                    type="text"
-                    id="cidade"
-                    placeholder="Pesquisar cidade..."
-                >
+                <div class="campo-busca">
+                    <input
+                        type="text"
+                        id="cidade"
+                        placeholder="Pesquisar cidade..."
+                        autocomplete="off"
+                    >
+
+                    <div id="sugestoes-cidades" class="sugestoes-cidades"></div>
+                </div>
 
                 <button id="btn-buscar" type="button">
                     Buscar
                 </button>
             </div>
-
-        </div>
     </header>
     
     <main>
@@ -36,6 +39,7 @@
             <section class="tempo-atual">
                 <div class="dados-tempo">
                     <h2 id="nome-cidade">Porto Alegre - RS</h2>
+                    <p id="data-tempo-atual"></p>
                     <h3 id="temperatura-atual">--°C</h3>
                     <p id="descricao-clima">Carregando condições...</p>
                     <div class="info-adicionais">
