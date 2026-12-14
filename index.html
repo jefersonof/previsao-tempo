@@ -1,5 +1,6 @@
+
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,8 +12,10 @@
         <div class="container-header">
 
             <div class="logo">
-                <h1><img src="assets/images/Logo-.png" alt="Logo Clima Agora"> Clima Agora</h1>
-                
+                <h1>
+                    <img src="assets/images/Logo-.png" alt="Logo Clima Agora">
+                    Clima Agora
+                </h1>
             </div>
 
             <div class="busca">
@@ -31,17 +34,20 @@
                     Buscar
                 </button>
             </div>
+
+        </div>
     </header>
-    
+
     <main>
         <div class="container-main">
-           
+
             <section class="tempo-atual">
                 <div class="dados-tempo">
                     <h2 id="nome-cidade">Porto Alegre - RS</h2>
                     <p id="data-tempo-atual"></p>
                     <h3 id="temperatura-atual">--°C</h3>
                     <p id="descricao-clima">Carregando condições...</p>
+
                     <div class="info-adicionais">
                         <p id="sensacao-termica">Sensação térmica: --°C</p>
                         <p id="umidade">Umidade: --%</p>
@@ -51,14 +57,17 @@
                 </div>
 
                 <div class="icone-tempo-atual">
-                    <img src="assets/images/icon-partly-cloudy.webp"
-                        alt="Parcialmente nublado">
+                    <img
+                        src="assets/images/icon-partly-cloudy.webp"
+                        alt="Parcialmente nublado"
+                    >
                 </div>
             </section>
 
             <div class="container-previsao">
+
                 <section class="previsao-horaria">
-                    <h2 >Previsão por hora</h2>
+                    <h2>Previsão por hora</h2>
                     <h3 id="data-previsao-horaria">Carregando data...</h3>
 
                     <div class="container-hora-previsao">
@@ -67,7 +76,10 @@
                             <p class="hora">Carregando...</p>
 
                             <div class="icone-hora-clima">
-                                <img src="assets/images/icon-drizzle.webp" alt="Chuva">
+                                <img
+                                    src="assets/images/icon-drizzle.webp"
+                                    alt="Chuva"
+                                >
                             </div>
 
                             <p class="temperatura-hora">--°C</p>
@@ -81,12 +93,15 @@
 
                 <section class="previsao-semanal">
                     <h2>Previsão para os próximos 7 dias</h2>
-                    
+
                     <div class="dia-previsao modelo-dia">
-                        <p class="dia-semana">Terça-Feira</p>
+                        <p class="dia-semana">Terça-feira</p>
 
                         <div class="icone-clima">
-                            <img src="assets/images/icon-sunny.webp" alt="Dia de Sol">
+                            <img
+                                src="assets/images/icon-sunny.webp"
+                                alt="Dia de Sol"
+                            >
                         </div>
 
                         <div class="info-clima">
@@ -101,17 +116,20 @@
                             </div>
                         </div>
 
+                        <div class="item-chuva">
+                            <span class="probabilidade-chuva">💧 --%</span>
+                            <span class="precipitacao-dia">-- mm</span>
+                        </div>
+
                         <div class="temperatura">
                             <p class="temp-max">Máx. 24°C</p>
                             <p class="temp-min">Mín. 18°C</p>
                         </div>
-
                     </div>
-                  
+
                 </section>
 
             </div>
-
         </div>
     </main>
 
@@ -119,6 +137,7 @@
         <p>© 2026 Clima Agora - Todos os direitos reservados.</p>
         <p>Previsão do tempo para Porto Alegre e região.</p>
     </footer>
+
     <script src="script.js"></script>
 </body>
 </html>
