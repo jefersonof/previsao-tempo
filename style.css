@@ -371,6 +371,14 @@ h1, h2, h3 {
     font-weight: 400;
 }
 
+/* Informações de chuva nos cards horários */
+.hora-previsao .probabilidade-chuva {
+    white-space: nowrap;
+    font-size: 13px;
+    text-align: center;
+    margin: 8px 0;
+}
+
 .rodape{
     background-color: #173B65;    
     color: #FFFFFF;

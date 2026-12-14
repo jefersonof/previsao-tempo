@@ -1,5 +1,6 @@
 //const url = "https://api.open-meteo.com/v1/forecast?latitude=-30.0346&longitude=-51.2177&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&timezone=America%2FSao_Paulo";
-const url = "https://api.open-meteo.com/v1/forecast?latitude=-30.0346&longitude=-51.2177&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max";
+//const url = "https://api.open-meteo.com/v1/forecast?latitude=-30.0346&longitude=-51.2177&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max,precipitation_sum";
+const url = "https://api.open-meteo.com/v1/forecast?latitude=-30.0346&longitude=-51.2177&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max,precipitation_sum,precipitation_probability_max";
 function obterDescricaoClima(codigo) {
 
     const condicoes = {
@@ -236,7 +237,7 @@ async function buscarSugestoesCidades(nome) {
 
 async function buscarClimaPorCoordenadas(latitude, longitude) {
 
-    const urlPrevisao = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max`;
+    const urlPrevisao = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,precipitation,weather_code&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code&timezone=America%2FSao_Paulo&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,wind_speed_10m_max,precipitation_sum,precipitation_probability_max`;
 
     const resposta = await fetch(urlPrevisao);
 
@@ -328,7 +329,7 @@ function atualizarClimaNaTela(dados){
         }
         
         //Exibe a temperatura Atual, alterando o elemento HTML
-        elementoTemperatura.textContent= `${dados.current.temperature_2m}°C`
+        elementoTemperatura.textContent= `${Math.round(dados.current.temperature_2m)}°C`
         elementoDescricao.textContent = obterDescricaoClima(dados.current.weather_code);
         elementoSensacaoTermica.textContent= `Sensação térmica: ${dados.current.apparent_temperature}°C`
         elementoUmidade.textContent= `Umidade: ${dados.current.relative_humidity_2m}%`
@@ -372,7 +373,7 @@ function atualizarClimaNaTela(dados){
             }
 
             const hora = dataHora.split("T")[1];
-            const temperatura = dados.hourly.temperature_2m[i];
+            const temperatura = Math.round(dados.current.temperature_2m);
             const probabilidadeChuva = dados.hourly.precipitation_probability[i];
             const horaNumerica = Number(hora.split(":")[0]);
 
@@ -426,11 +427,12 @@ function atualizarTempoAtualPorDia(dados, dataSelecionada) {
         return;
     }
 
-    const temperaturaMaxima = dados.daily.temperature_2m_max[indice];
-    const temperaturaMinima = dados.daily.temperature_2m_min[indice];
+    const temperaturaMaxima = Math.round(dados.daily.temperature_2m_max[indice]);
+    const temperaturaMinima = Math.round(dados.daily.temperature_2m_min[indice]);
     const umidade = dados.daily.relative_humidity_2m_mean[indice];
     const vento = dados.daily.wind_speed_10m_max[indice];
     const codigoClima = dados.daily.weather_code[indice];
+    const precipitacao = dados.daily.precipitation_sum[indice];
 
     const dataFormatada = new Date(`${dataSelecionada}T12:00:00`);
 
@@ -459,12 +461,16 @@ function atualizarTempoAtualPorDia(dados, dataSelecionada) {
     document.querySelector("#vento").textContent =
         `Vento máximo: ${vento} km/h`;
 
+    document.querySelector("#precipitacao").textContent =
+    `Precipitação: ${precipitacao} mm |`;    
+
     // Atualiza o ícone
     const elementoIcone = document.querySelector(".icone-tempo-atual img");
 
     elementoIcone.src = obterIconeClima(codigoClima, 12);
     elementoIcone.alt = obterDescricaoClima(codigoClima);
 }
+
 
 
 function atualizarPrevisaoHoraria(dados, dataSelecionada) {
@@ -518,6 +524,7 @@ function atualizarPrevisaoHoraria(dados, dataSelecionada) {
         const hora = dataHora.split("T")[1];
         const temperatura = dados.hourly.temperature_2m[i];
         const probabilidadeChuva = dados.hourly.precipitation_probability[i];
+        const precipitacao = dados.hourly.precipitation[i];
         const codigoClima = dados.hourly.weather_code[i];
         const horaNumerica = Number(hora.split(":")[0]);
 
@@ -535,7 +542,8 @@ function atualizarPrevisaoHoraria(dados, dataSelecionada) {
         // Preenche os dados
         elementoHora.textContent = hora;
         elementoTemperatura.textContent = `${temperatura}°C`;
-        elementoProbabilidade.textContent = `💧 ${probabilidadeChuva}%`;
+        elementoProbabilidade.textContent =
+            `💧 ${probabilidadeChuva}% | ${Number(precipitacao ?? 0).toFixed(1)} mm`;
 
         elementoIcone.src = obterIconeClima(codigoClima, horaNumerica);
         elementoIcone.alt = obterDescricaoClima(codigoClima);
@@ -553,6 +561,7 @@ function atualizarPrevisaoHoraria(dados, dataSelecionada) {
 }
 
 
+
 function atualizarPrevisaoSemanal(dados) {
 
     // Seleciona o container e o card modelo
@@ -568,7 +577,7 @@ function atualizarPrevisaoSemanal(dados) {
         .querySelectorAll(".dia-previsao:not(.modelo-dia)")
         .forEach(card => card.remove());
 
-    // Data e hora atuais
+    // Data atual
     const dataHoje = dados.current.time.slice(0, 10);
 
     // Percorre os sete dias da previsão
@@ -581,6 +590,8 @@ function atualizarPrevisaoSemanal(dados) {
         const temperaturaMinima = dados.daily.temperature_2m_min[i];
         const umidade = dados.daily.relative_humidity_2m_mean[i];
         const vento = dados.daily.wind_speed_10m_max[i];
+        const probabilidadeChuva = dados.daily.precipitation_probability_max[i];
+        const precipitacao = dados.daily.precipitation_sum[i];
 
         // Formata o nome do dia da semana
         const dataFormatada = new Date(`${data}T12:00:00`);
@@ -603,6 +614,8 @@ function atualizarPrevisaoSemanal(dados) {
         const elementosInfo = novoCard.querySelectorAll(".item-clima span");
         const elementoMaxima = novoCard.querySelector(".temp-max");
         const elementoMinima = novoCard.querySelector(".temp-min");
+        const elementoProbabilidade = novoCard.querySelector(".probabilidade-chuva");
+        const elementoPrecipitacao = novoCard.querySelector(".precipitacao-dia");
 
         // Preenche as informações
         elementoDia.textContent =
@@ -616,6 +629,11 @@ function atualizarPrevisaoSemanal(dados) {
 
         elementoMaxima.textContent = `Máx. ${temperaturaMaxima}°C`;
         elementoMinima.textContent = `Mín. ${temperaturaMinima}°C`;
+
+        // Preenche probabilidade e quantidade de chuva
+        elementoProbabilidade.textContent = `💧 ${probabilidadeChuva ?? 0}%  |`;
+        elementoPrecipitacao.textContent =
+            `${Number(precipitacao ?? 0).toFixed(1)} mm`;
 
         // Destaca o dia atual inicialmente
         if (data === dataHoje) {
@@ -636,29 +654,14 @@ function atualizarPrevisaoSemanal(dados) {
             // Destaca o dia selecionado
             novoCard.classList.add("dia-selecionado");
 
-            // Atualiza a data acima da previsão horária
-            const elementoData = document.querySelector("#data-previsao-horaria");
-
-            if (elementoData) {
-                elementoData.textContent =
-                    new Intl.DateTimeFormat("pt-BR", {
-                        weekday: "long",
-                        day: "2-digit",
-                        month: "long"
-                    }).format(dataFormatada);
-            }
-
-            atualizarTempoAtualPorDia(dados, data);
-            atualizarPrevisaoHoraria(dados, data);
+            // Atualiza o tempo atual para o dia selecionado
             atualizarTempoAtualPorDia(dados, data);
         });
 
         // Adiciona o card ao container
         elementoContainer.appendChild(novoCard);
     }
-    
 }
-
 
 
 async function buscaClima() {
@@ -671,6 +674,12 @@ async function buscaClima() {
         }
 
         const dados = await resposta.json();
+
+        document.querySelector("#precipitacao").textContent =
+        `Precipitação: ${dados.current.precipitation} mm`;
+
+        console.log("Dados horários:", dados.hourly);
+console.log("Precipitação por hora:", dados.hourly.precipitation);
 
         atualizarClimaNaTela(dados);
 
