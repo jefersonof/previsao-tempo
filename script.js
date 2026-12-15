@@ -543,7 +543,7 @@ function atualizarPrevisaoHoraria(dados, dataSelecionada) {
         elementoHora.textContent = hora;
         elementoTemperatura.textContent = `${temperatura}°C`;
         elementoProbabilidade.textContent =
-            `💧 ${probabilidadeChuva}% | ${Number(precipitacao ?? 0).toFixed(1)} mm`;
+            `💧 ${probabilidadeChuva}% | 🌧️ ${Number(precipitacao ?? 0).toFixed(1)} mm`;
 
         elementoIcone.src = obterIconeClima(codigoClima, horaNumerica);
         elementoIcone.alt = obterDescricaoClima(codigoClima);
@@ -631,7 +631,7 @@ function atualizarPrevisaoSemanal(dados) {
         elementoMinima.textContent = `Mín. ${temperaturaMinima}°C`;
 
         // Preenche probabilidade e quantidade de chuva
-        elementoProbabilidade.textContent = `💧 ${probabilidadeChuva ?? 0}%  |`;
+        elementoProbabilidade.textContent = `🌧️ ${probabilidadeChuva ?? 0}%  |`;
         elementoPrecipitacao.textContent =
             `${Number(precipitacao ?? 0).toFixed(1)} mm`;
 
