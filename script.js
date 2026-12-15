@@ -294,130 +294,94 @@ async function pesquisarCidade() {
     }
 }
 
-function atualizarClimaNaTela(dados){
 
-           
-        //Seleciona o elemento no DOM
-        const elementoTemperatura = document.querySelector("#temperatura-atual");
-        const elementoDescricao = document.querySelector("#descricao-clima");
-        const elementoSensacaoTermica = document.querySelector("#sensacao-termica");
-        const elementoUmidade = document.querySelector("#umidade");
-        const elementoVento = document.querySelector("#vento");
-        const elementoPrecipitacao = document.querySelector("#precipitacao");
 
-        //Elementos da previsão por Hora
-        const elementoContainerHora = document.querySelector(".container-hora-previsao");
-        
-       
-        const elementosObrigatorios = {
-            temperatura: elementoTemperatura,
-            sensacaoTermica: elementoSensacaoTermica,
-            umidade: elementoUmidade,
-            vento: elementoVento,
-            precipitacao: elementoPrecipitacao,
-            descricao: elementoDescricao
-        };
 
-        const elementosAusentes = Object.entries(elementosObrigatorios)
+function atualizarClimaNaTela(dados) {
+
+    // Seleciona os elementos no DOM
+    const elementoTemperatura = document.querySelector("#temperatura-atual");
+    const elementoDescricao = document.querySelector("#descricao-clima");
+    const elementoSensacaoTermica = document.querySelector("#sensacao-termica");
+    const elementoUmidade = document.querySelector("#umidade");
+    const elementoVento = document.querySelector("#vento");
+    const elementoPrecipitacao = document.querySelector("#precipitacao");
+
+    // Verifica se os elementos obrigatórios existem
+    const elementosObrigatorios = {
+        temperatura: elementoTemperatura,
+        sensacaoTermica: elementoSensacaoTermica,
+        umidade: elementoUmidade,
+        vento: elementoVento,
+        precipitacao: elementoPrecipitacao,
+        descricao: elementoDescricao
+    };
+
+    const elementosAusentes = Object.entries(elementosObrigatorios)
         .filter(([, elemento]) => !elemento)
         .map(([nome]) => nome);
 
-        if (elementosAusentes.length > 0) {
-            throw new Error(
-                `Elementos não encontrados no HTML: ${elementosAusentes.join(", ")}`
-            );
-        }
-        
-        //Exibe a temperatura Atual, alterando o elemento HTML
-        elementoTemperatura.textContent= `${Math.round(dados.current.temperature_2m)}°C`
-        elementoDescricao.textContent = obterDescricaoClima(dados.current.weather_code);
-        elementoSensacaoTermica.textContent= `Sensação térmica: ${dados.current.apparent_temperature}°C`
-        elementoUmidade.textContent= `Umidade: ${dados.current.relative_humidity_2m}%`
-        elementoVento.textContent= `Vento: ${dados.current.wind_speed_10m} km/h`
-        elementoPrecipitacao.textContent= `Precipitação: ${dados.current.precipitation} mm`
+    if (elementosAusentes.length > 0) {
+        throw new Error(
+            `Elementos não encontrados no HTML: ${elementosAusentes.join(", ")}`
+        );
+    }
 
-        // Seleciona o modelo uma única vez, antes do for
-        const elementoModeloCard = document.querySelector(".modelo-card");
+    // Identifica a data de hoje
+    const dataHoje = dados.current.time.slice(0, 10);
 
-        if (!elementoContainerHora || !elementoModeloCard) {
-            throw new Error("Container ou card modelo não encontrado.");
-        }
+    // Localiza a previsão diária de hoje
+    const indiceHoje = dados.daily.time.indexOf(dataHoje);
 
-        // Remove os cards gerados anteriormente
-        elementoContainerHora
-            .querySelectorAll(".hora-previsao:not(.modelo-card)")
-            .forEach(card => card.remove());
-        
-        const dataHoje = dados.current.time.slice(0, 10);
-        atualizarPrevisaoHoraria(dados, dataHoje);
-        atualizarPrevisaoSemanal(dados);    
+    if (indiceHoje === -1) {
+        throw new Error("Previsão do dia atual não encontrada.");
+    }
 
-        //Exibe a previsão de Hora em Hora via Array, alterando o elemento HTML
-         for (let i = 0; i < dados.hourly.time.length; i++) {
-            
-            const dataHora = dados.hourly.time[i];
+    // Obtém a temperatura máxima e mínima do dia
+    const temperaturaMaxima = Math.round(
+        dados.daily.temperature_2m_max[indiceHoje]
+    );
 
-            const dataPrevisao = dataHora.slice(0, 10);
+    const temperaturaMinima = Math.round(
+        dados.daily.temperature_2m_min[indiceHoje]
+    );
 
-            // Ignora os horários de outros dias
-            if (dataPrevisao !== dataHoje) {
-                continue;
-            }
+    // Exibe a temperatura máxima e mínima
+    elementoTemperatura.innerHTML =
+        `<span class="temp-max">${temperaturaMaxima}°</span>
+         <span class="temp-separador"> / </span>
+         <span class="temp-min">${temperaturaMinima}°</span>`;
 
-            const horaAtual = dados.current.time.slice(0, 13);
-            const horaPrevisao = dataHora.slice(0, 13);
+    // Atualiza as informações usando os dados diários
+    const codigoClima = dados.daily.weather_code[indiceHoje];
 
-            // Ignora os horários que já passaram
-            if (horaPrevisao < horaAtual) {
-                continue;
-            }
+    elementoDescricao.textContent =
+        obterDescricaoClima(codigoClima);
 
-            const hora = dataHora.split("T")[1];
-            const temperatura = Math.round(dados.current.temperature_2m);
-            const probabilidadeChuva = dados.hourly.precipitation_probability[i];
-            const horaNumerica = Number(hora.split(":")[0]);
+    elementoSensacaoTermica.textContent =
+        `Sensação térmica: ${dados.current.apparent_temperature}°C`;
 
-            // Cria o clone
-            const novoCard = elementoModeloCard.cloneNode(true);
+    elementoUmidade.textContent =
+        `Umidade média: ${dados.daily.relative_humidity_2m_mean[indiceHoje]}%`;
 
-            // Remove a classe do modelo
-            novoCard.classList.remove("modelo-card", "hora-atual");
- 
-            const elementoHora = novoCard.querySelector(".hora");
-            const elementoTemperatura = novoCard.querySelector(".temperatura-hora");
-            const elementoProbabilidade = novoCard.querySelector(".probabilidade-chuva");
-            const elementoStatus = novoCard.querySelector(".status-atual");
-            const elementoIcone = novoCard.querySelector(".icone-hora-clima img");
+    elementoVento.textContent =
+        `Vento máximo: ${dados.daily.wind_speed_10m_max[indiceHoje]} km/h`;
 
-            // Preenche os dados
-            elementoHora.textContent = hora;
-            elementoTemperatura.textContent = `${temperatura}°C`;
-            elementoProbabilidade.textContent = `💧 ${probabilidadeChuva}%`;
-            const codigoClima = dados.hourly.weather_code[i];
+    elementoPrecipitacao.textContent =
+        `Precipitação: ${dados.daily.precipitation_sum[indiceHoje]} mm`;
 
-            console.log({
-                hora: horaNumerica,
-                codigoClima: codigoClima,
-                icone: obterIconeClima(codigoClima, horaNumerica)
-            });
+    // Atualiza a previsão por hora
+    atualizarPrevisaoHoraria(dados, dataHoje);
 
-            elementoIcone.src = obterIconeClima(codigoClima, horaNumerica);
-            elementoIcone.alt = obterDescricaoClima(codigoClima);
+    // Atualiza a previsão dos próximos 7 dias
+    atualizarPrevisaoSemanal(dados);
 
-            // Identifica o horário atual
-            if (horaPrevisao === horaAtual) {
-                novoCard.classList.add("hora-atual");
-                elementoStatus.textContent = "Atual";
-            } else {
-                elementoStatus.remove();
-            }
-
-            elementoContainerHora.appendChild(novoCard);
-        }
-
-        atualizarPrevisaoSemanal(dados);
-        atualizarDataTempoAtual(dados);
+    // Atualiza a data exibida no painel
+    atualizarDataTempoAtual(dados);
 }
+
+
+
 
 function atualizarTempoAtualPorDia(dados, dataSelecionada) {
 
